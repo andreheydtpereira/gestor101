@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>Gestão de Pendências</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <!-- Firebase CDN -->
+  <script src="https://www.gstatic.com/firebasejs/12.11.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/12.11.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/12.11.0/firebase-firestore-compat.js"></script>
+
+  <style>
+    body {
+      font-family: Arial;
+      background: #0f172a;
+      color: white;
+      padding: 20px;
+    }
+    input, button {
+      padding: 10px;
+      margin: 5px;
+      border-radius: 5px;
+      border: none;
+    }
+    button {
+      background: #3b82f6;
+      color: white;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+<h2>Login</h2>
+
+<input type="email" id="email" placeholder="Email">
+<input type="password" id="senha" placeholder="Senha">
+<br>
+<button onclick="login()">Entrar</button>
+<button onclick="criar()">Criar Conta</button>
+
+<h3 id="status"></h3>
+
+<script>
+  const firebaseConfig = {
+    apiKey: "AIzaSyDgLSasGnK4E8jIIK8oQ7tYhmoj-ID7QTc",
+    authDomain: "gestaopendencias80.firebaseapp.com",
+    projectId: "gestaopendencias80",
+    storageBucket: "gestaopendencias80.firebasestorage.app",
+    messagingSenderId: "242304181776",
+    appId: "1:242304181776:web:ccf8537a487beac03e8c95"
+  };
+
+  firebase.initializeApp(firebaseConfig);
+
+  const auth = firebase.auth();
+  const db = firebase.firestore();
+
+  function criar() {
+    const email = document.getElementById("email").value;
+    const senha = document.getElementById("senha").value;
+
+    auth.createUserWithEmailAndPassword(email, senha)
+      .then(user => {
+        db.collection("users").doc(user.user.uid).set({
+          role: "gestor_global"
+        });
+
+        document.getElementById("status").innerText = "Usuário criado!";
+      })
+      .catch(e => {
+        document.getElementById("status").innerText = e.message;
+      });
+  }
+
+  function login() {
+    const email = document.getElementById("email").value;
+    const senha = document.getElementById("senha").value;
+
+    auth.signInWithEmailAndPassword(email, senha)
+      .then(() => {
+        document.getElementById("status").innerText = "Logado com sucesso!";
+      })
+      .catch(e => {
+        document.getElementById("status").innerText = e.message;
+      });
+  }
+</script>
+
+</body>
+</html>
